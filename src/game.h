@@ -28,12 +28,14 @@ private:
     // 游戏状态快照，用于撤销操作。
     struct Snapshot {
         int board[MaxSize][MaxSize];
-        int score;
+        qint64 score;
     };
 
     // 游戏状态机
     enum class State { Ready, Swapping, Resolving, GameOver };
 
+    friend struct TurnTest;
+    void restore(const Snapshot &snapshot);
     void newGame();// 开始新游戏
     void onCellClicked(Cell cell);// 处理格子点击事件
     void trySwap(Cell first, Cell second); // 尝试交换两个格子
@@ -58,6 +60,6 @@ private:
 
     State state_ = State::Ready; // 当前游戏状态
     Cell selected_{-1, -1}; // 当前选中的格子
-    int score_ = 0; // 当前分数
+    qint64 score_ = 0; // 当前分数
     Stack<Snapshot, MaxStackCapacity> undoStack_; // 撤销快照栈
 };

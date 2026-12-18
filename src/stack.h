@@ -17,6 +17,17 @@ public:
         return true;
     }
 
+    // 保留最近的记录，满栈时左移一格淘汰栈底。
+    void pushRecent(const T &value)
+    {
+        if (full()) {
+            for (int i = 1; i < Capacity; ++i)
+                elements_[i - 1] = elements_[i];
+            --size_;
+        }
+        push(value);
+    }
+
     bool pop(T &out)
     {
         if (empty())
