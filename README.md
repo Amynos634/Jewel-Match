@@ -1,4 +1,4 @@
-﻿# Jewel Match
+# Jewel Match
 
 数据结构综合实训：用 Qt 实现宝石消消乐。目前已配置构建环境和启动窗口，游戏逻辑待实现。
 
@@ -52,6 +52,6 @@ cmake --build --preset debug
 |成员|分支|职责|
 |---|---|---|
 |赵晨阳 bobemanek767-lgtm|feature/turn|game.cpp 回合撤销、集成及 game.h|
-|刘腾骏 MengPaul07|feature/board|board.cpp 棋盘规则|
+|刘腾俊 MengPaul07|feature/board|board.cpp 棋盘规则|
 |严子宁 MrNucleus|feature/ui|gameview.cpp 界面|
 |崔津硕 Amynos634|test/gameplay|tests/ 固定盘与测试|
