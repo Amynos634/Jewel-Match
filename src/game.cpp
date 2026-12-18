@@ -71,7 +71,10 @@ void Game::trySwap(Cell first, Cell second)
             return;
         }
         score_ += qint64(PointsPerGem) * count * round;
+        // 同步记录本轮的空位与补齐结果，供窗口在结算后回放。
+        if (isVisible()) refreshBoard();
         dropAndFill();
+        if (isVisible()) refreshBoard();
     } while (findMatches(marked));
 
     // 洗牌属于当前回合。等棋盘稳定可玩后才入栈，失败不会挤掉旧记录。
