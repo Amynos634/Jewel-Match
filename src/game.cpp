@@ -1,5 +1,6 @@
 #include "game.h"
-// 开始新游戏
+
+// 结算期间拒绝重开，其他状态下清空历史并重新生成棋盘。
 void Game::newGame()
 {
     if (state_ == State::Swapping || state_ == State::Resolving)
@@ -17,7 +18,18 @@ void Game::newGame()
     refreshBoard();
 }
 
-// 尝试交换两个格子
+// 原生二维数组逐格复制，保留本次操作前的棋盘和累计分。
+Game::Snapshot Game::snapshot() const
+{
+    Snapshot saved{};
+    saved.score = score_;
+    for (int r = 0; r < rows_; ++r)
+        for (int c = 0; c < cols_; ++c)
+            saved.board[r][c] = board_[r][c];
+    return saved;
+}
+
+// 先检查边界，再以曼哈顿距离判断正交相邻，避免非法下标访问。
 void Game::trySwap(Cell first, Cell second)
 {
     auto inside = [this](Cell c) {
@@ -25,19 +37,15 @@ void Game::trySwap(Cell first, Cell second)
     };
     if (state_ != State::Ready || !inside(first) || !inside(second))
         return;
-    if (qAbs(first.row-second.row) + qAbs(first.col-second.col) != 1)
+    if (qAbs(first.row - second.row) + qAbs(first.col - second.col) != 1)
         return;
     int &a = board_[first.row][first.col];
     int &b = board_[second.row][second.col];
-    if (!a || !b || a == b)
+    if (a < 1 || a > 5 || b < 1 || b > 5 || a == b)
         return;
 
     state_ = State::Swapping;
-    Snapshot before{};
-    before.score = score_;
-    for (int r = 0; r < rows_; ++r)
-        for (int c = 0; c < cols_; ++c)
-            before.board[r][c] = board_[r][c];
+    const Snapshot before = snapshot();
 
     qSwap(a, b);
     bool marked[MaxSize][MaxSize]{};
@@ -50,19 +58,23 @@ void Game::trySwap(Cell first, Cell second)
     }
 
     state_ = State::Resolving;
-    constexpr int maxRounds = 100;
+    // 首轮倍率为 1。第 100 轮仍可正常得分，若还有匹配则整步回滚。
     int round = 0;
     do {
-        // 异常级联回滚整个回合，避免挤掉最早的有效历史。
-        int count = ++round <= maxRounds ? removeMatches(marked) : 0;
-        if (count <= 0 || count > rows_ * cols_) {
+        if (++round > MaxCascadeRounds) {
             restore(before);
             return;
         }
-        score_ += 10LL * count * round;
+        const int count = removeMatches(marked);
+        if (count < 3 || count > rows_ * cols_) {
+            restore(before);
+            return;
+        }
+        score_ += qint64(PointsPerGem) * count * round;
         dropAndFill();
     } while (findMatches(marked));
 
+    // 洗牌属于当前回合。等棋盘稳定可玩后才入栈，失败不会挤掉旧记录。
     if (!hasValidMove() && !shuffleBoard()) {
         restore(before);
         return;

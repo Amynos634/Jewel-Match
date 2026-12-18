@@ -35,6 +35,9 @@ private:
     enum class State { Ready, Swapping, Resolving, GameOver };
 
     friend struct TurnTest;
+    static constexpr int MaxCascadeRounds = 100;
+    static constexpr int PointsPerGem = 10;
+    Snapshot snapshot() const;
     void restore(const Snapshot &snapshot);
     void newGame();// 开始新游戏
     void onCellClicked(Cell cell);// 处理格子点击事件
