@@ -10,6 +10,8 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets)
 qt_add_executable(JewelMatch WIN32
     src/main.cpp
     src/game.cpp
+    src/gameview.cpp
+    src/board.cpp
     src/game.h
     src/queue.h
     src/stack.h

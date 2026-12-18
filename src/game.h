@@ -40,6 +40,10 @@ private:
     void undo();// 撤销上一步操作
     void refreshBoard();// 刷新棋盘显示
 
+    void generateBoard();
+    bool hasValidMove();
+    bool shuffleBoard();
+
     // 扫描横纵三连，标记匹配格并返回是否找到匹配。
     bool findMatches(bool (&marked)[MaxSize][MaxSize]) const; // 扫描横纵三连，标记匹配格并返回是否找到匹配
     int removeMatches(const bool (&marked)[MaxSize][MaxSize]); // 移除匹配格并返回消除的宝石数量
@@ -57,4 +61,3 @@ private:
     int score_ = 0; // 当前分数
     Stack<Snapshot, MaxStackCapacity> undoStack_; // 撤销快照栈
 };
-
